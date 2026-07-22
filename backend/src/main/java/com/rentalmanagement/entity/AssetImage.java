@@ -15,7 +15,7 @@ public class AssetImage {
     @Column(nullable = false, length = 500)
     private String imageUrl;
 
-    @Column(nullable = false)
+    @Column(name = "is_primary", nullable = false)
     @Builder.Default
     private boolean primary = false;
 

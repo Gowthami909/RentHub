@@ -1,8 +1,10 @@
 package com.rentalmanagement.config;
 
 import com.rentalmanagement.constant.RoleName;
+import com.rentalmanagement.entity.Category;
 import com.rentalmanagement.entity.Role;
 import com.rentalmanagement.entity.User;
+import com.rentalmanagement.repository.CategoryRepository;
 import com.rentalmanagement.repository.RoleRepository;
 import com.rentalmanagement.repository.UserRepository;
 import org.springframework.boot.CommandLineRunner;
@@ -10,6 +12,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @Component
@@ -17,12 +21,14 @@ public class DataInitializer implements CommandLineRunner {
 
     private final RoleRepository roleRepository;
     private final UserRepository userRepository;
+    private final CategoryRepository categoryRepository;
     private final PasswordEncoder passwordEncoder;
 
     public DataInitializer(RoleRepository roleRepository, UserRepository userRepository,
-                           PasswordEncoder passwordEncoder) {
+                           CategoryRepository categoryRepository, PasswordEncoder passwordEncoder) {
         this.roleRepository = roleRepository;
         this.userRepository = userRepository;
+        this.categoryRepository = categoryRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -46,10 +52,27 @@ public class DataInitializer implements CommandLineRunner {
                 .password(passwordEncoder.encode("Admin@1234"))
                 .active(true)
                 .emailVerified(true)
-                .roles(Set.of(adminRole))
+                .roles(new HashSet<>(Set.of(adminRole)))
                 .build();
             userRepository.save(admin);
             System.out.println("Default admin created: admin@rental.com / Admin@1234");
         }
+
+        // Seed categories
+        List<String[]> defaultCategories = List.of(
+            new String[]{"Camera", "Camera rentals"},
+            new String[]{"Laptop", "Laptop rentals"},
+            new String[]{"Bike", "Bike rentals"},
+            new String[]{"Car", "Car rentals"},
+            new String[]{"Tools", "Construction tools"},
+            new String[]{"Furniture", "Furniture rentals"},
+            new String[]{"Electronics", "Electronic devices"}
+        );
+        defaultCategories.forEach(c -> {
+            if (!categoryRepository.existsByName(c[0])) {
+                categoryRepository.save(Category.builder()
+                    .name(c[0]).description(c[1]).active(true).build());
+            }
+        });
     }
 }

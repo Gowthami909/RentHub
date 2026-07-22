@@ -13,7 +13,7 @@ import java.util.List;
 @Entity
 @Table(name = "assets", indexes = {
     @Index(name = "idx_asset_name", columnList = "name"),
-    @Index(name = "idx_asset_location", columnList = "location")
+    @Index(name = "idx_asset_location", columnList = "asset_location")
 })
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class Asset {
@@ -32,7 +32,7 @@ public class Asset {
     private String specifications;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @Column(name = "asset_condition", nullable = false, length = 20)
     private AssetCondition condition;
 
     @Column(nullable = false)
@@ -41,7 +41,7 @@ public class Asset {
     @Column(nullable = false)
     private double securityDeposit;
 
-    @Column(nullable = false, length = 200)
+    @Column(name = "asset_location", nullable = false, length = 200)
     private String location;
 
     @Column(nullable = false)
